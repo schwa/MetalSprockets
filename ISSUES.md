@@ -9242,6 +9242,7 @@ Found while debugging SolarSystem #36.
 - `2026-10-16T17:53:15Z`: Big remaining lever after the autoresearch session: Workload is now about 45% of the cubes frame (1.5 of 3.4 ms, Release), and most of it is per-draw table acquisition and binding. Reusing a draw's bound tables when its bindings are unchanged (or encoding unchanged draws more cheaply) is the next large win here. Still needs the design decision. Related: #519 (draw subtrees never reused in Update).
 - `2026-11-17T19:51:20Z`: Question 1 (decision): Drop this to Low until a design for reusing bound argument tables across frames exists, given makeTables is about 25% of Workload in the cubes benchmark? Recommended: No. Keep Medium and design per-draw table reuse after #521/#523 make bindings comparable.
 - `2026-11-21T15:40:03Z`: Answer 1: No
+- `2026-11-29T23:50:43Z`: Question 2 (design): Per-draw table reuse needs a stable draw identity across frames and per-in-flight-slot table ownership; value:/values: get fresh scratch addresses every frame so those slots must still be re-bound. Which approach should I implement? Recommended: Key cached StageTables by (structural draw identity, pipeline, recording slot). On reuse, compare non-bytes entries by identity (buffer/texture/sampler ObjectIdentifier + offset) and rewrite only changed slots plus all bytes/vertex-value slots; still re-register residency each frame. Gate behind the cubes benchmark showing a Workload win.
 
 ---
 
@@ -10113,6 +10114,8 @@ In the cube demo, every item changes every frame.
 - `2026-10-16T17:53:15Z`: After the autoresearch session, the remaining directions here (type-level work once per ForEach; positional matching when ids are unchanged; reusing unchanged items) are among the big remaining levers. Item reuse (direction 4) overlaps #519.
 - `2026-11-17T19:51:20Z`: Question 1 (decision): Start with directions 1 and 5 (per-ForEach type-level caching, and avoiding the AnyHashable box for common ID types), since they need no API contract? Recommended: Yes. Do 1 and 5 first; defer 4 because it needs a content-depends-only-on-item contract.
 - `2026-11-21T15:31:44Z`: Answer 1: Yes
+- `2026-11-29T23:53:49Z`: Measured (Release, cubes 1000, 300 frames): Update median 2.76-2.85 ms. A per-reconciler MRU cache of ElementTypeInfo (skipping the Mutex lookup for ForEach children) gave 2.79-2.94 ms, no gain; reverted. Int ids are already unboxed in AnyElementID. Update Self profile is flat: swift_retain/release ~17%, no single type-level hotspot.
+- `2026-11-29T23:53:49Z`: Question 2 (decision): Directions 1 and 5 show no measurable win (type-info caching and Int ids are already cheap; Update is dominated by retain/release). Should I move on to direction 4 (reuse unchanged ForEach items) by adding a content-depends-only-on-item contract, e.g. ForEach requiring Equatable Data.Element to skip unchanged items? Recommended: Yes: skip an item's content closure and subtree when its datum is Equatable and equal to last frame's and the item is not dirty; overlaps #519.
 
 ---
 
@@ -12595,6 +12598,23 @@ Notes from SceneSprockets#517:
 - SceneSprockets' PBR renderer would adopt it first and needs a release it can require.
 
 Requested from SceneSprockets#517.
+
+---
+
+## 605: MaterialX demo: marble sphere animates while sliding in and out
+
++++
+status: closed
+priority: medium
+kind: bug
+created: 2026-11-26T19:56:45Z
+updated: 2026-11-26T19:58:18Z
+closed: 2026-11-26T19:58:18Z
++++
+
+In the MaterialX demo, the marble sphere's appearance animates while it slides in and out.
+
+- `2026-11-26T19:58:18Z`: Filed in the wrong repo; moved to SceneSprockets #670.
 
 ---
 
