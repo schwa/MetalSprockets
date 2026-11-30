@@ -26,6 +26,9 @@ public extension EnvironmentValues {
     var shaderStore: ShaderStore?
 
     @Entry
+    var pipelineStore: PipelineStore?
+
+    @Entry
     internal var renderViewCapture: RenderViewCaptureConfiguration?
 
     @Entry
@@ -112,6 +115,13 @@ public extension View {
     /// scoped to its own lifetime.
     func shaderStore(_ store: ShaderStore) -> some View {
         environment(\.shaderStore, store)
+    }
+
+    /// Shares a ``PipelineStore`` with every ``RenderView`` in this view's subtree, so they share compiled pipelines,
+    /// including pipelines compiled ahead of time with ``PipelineStore/prepare(_:colorPixelFormats:depthPixelFormat:stencilPixelFormat:sampleCount:)``.
+    /// The store must be on the view's device. It is read when the view renders its first frame.
+    func pipelineStore(_ store: PipelineStore) -> some View {
+        environment(\.pipelineStore, store)
     }
 }
 
@@ -418,6 +428,9 @@ internal struct MetalHostView <Content>: View where Content: Element {
     @Environment(\.shaderStore)
     private var shaderStore
 
+    @Environment(\.pipelineStore)
+    private var pipelineStore
+
     @Environment(\.renderViewCapture)
     private var captureConfiguration
 
@@ -504,6 +517,7 @@ internal struct MetalHostView <Content>: View where Content: Element {
         viewModel.residency = residency
         viewModel.maximumInFlightSubmissions = maximumInFlightSubmissions
         viewModel.shaderStore = shaderStore
+        viewModel.pipelineStore = pipelineStore
         viewModel.diagnostics = RenderViewDiagnostics(environment: environment)
         viewModel.depthStoreAction = environment.metalDepthStoreAction
         viewModel.requestFrame = { [weak view] in
@@ -563,6 +577,7 @@ internal final class RenderViewViewModel <Content>: NSObject, MetalLayerViewDele
         var captureConfiguration: RenderViewCaptureConfiguration?
         var captureSequence: CaptureSequence?
         var shaderStore: ShaderStore?
+        var pipelineStore: PipelineStore?
         var diagnostics = RenderViewDiagnostics(environment: EnvironmentValues())
         var depthStoreAction: MTLStoreAction?
         /// Asks the view for another frame. Called on the main thread.
@@ -625,7 +640,7 @@ internal final class RenderViewViewModel <Content>: NSObject, MetalLayerViewDele
             return runner
         }
         // The same configuration Runner and OffscreenRenderer take, filled from the view's modifiers (#483).
-        let configuration = MetalContextConfiguration(device: device, commandQueue: commandQueue, shaderLogging: settings.shaderLogging, residency: settings.residency, maximumInFlightSubmissions: settings.maximumInFlightSubmissions)
+        let configuration = MetalContextConfiguration(device: device, commandQueue: commandQueue, shaderLogging: settings.shaderLogging, residency: settings.residency, maximumInFlightSubmissions: settings.maximumInFlightSubmissions, pipelineStore: settings.pipelineStore)
         let runner = try FrameRunner(configuration: configuration, system: frameRenderer.system)
         _runner = runner
         return runner
@@ -698,6 +713,12 @@ internal final class RenderViewViewModel <Content>: NSObject, MetalLayerViewDele
     var shaderStore: ShaderStore? {
         get { settings.shaderStore }
         set { updateSettings { $0.shaderStore = newValue } }
+    }
+
+    /// Applied when the first frame creates the runner.
+    var pipelineStore: PipelineStore? {
+        get { settings.pipelineStore }
+        set { updateSettings { $0.pipelineStore = newValue } }
     }
 
     /// Lazily created private store used when no ``ShaderStore`` is provided in

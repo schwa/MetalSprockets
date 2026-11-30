@@ -12416,12 +12416,13 @@ DrawList takes an optional StereoViews value, applied once before its rows.
 ## 596: Pipelines cannot be compiled before an element tree is first rendered
 
 +++
-status: open
+status: closed
 priority: low
 kind: feature
 labels: area:api, effort:m
 created: 2026-11-20T06:05:34Z
-updated: 2026-11-21T16:53:12Z
+updated: 2026-11-30T05:39:51Z
+closed: 2026-11-30T05:39:51Z
 +++
 
 Render and compute pipelines are compiled lazily by the internal PipelineCache that belongs to each view's MetalContext. They are compiled the first time an element tree that uses them is encoded. The cache key includes the attachment pixel formats, sample count, vertex layout and linked functions.

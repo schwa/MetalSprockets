@@ -28,7 +28,7 @@ internal final class MetalContext {
     // re-acquires the same allocations before releasing them and makes no residency-set change. Flushed on commit, on
     // any immediate-flush retire, and on drain.
     private var pendingResidencyRelease: [any MTLAllocation] = []
-    let pipelines: PipelineCache
+    let pipelines: ContextPipelines
     var residencyConfiguration = ResidencyConfiguration()
     private var depthStencilStates: [DepthState: any MTLDepthStencilState] = [:]
     private var lastDepthStencilState: (state: DepthState, value: any MTLDepthStencilState)?
@@ -69,7 +69,7 @@ internal final class MetalContext {
         terminalHandler.withLock { $0 = handler }
     }
 
-    init(device: any MTLDevice, commandQueue: (any MTL4CommandQueue)? = nil, maximumInFlightSubmissions: Int = 3, submissionTimeout: Duration = .seconds(5), scratchCapacity: Int = 4_096, shaderLogging: ShaderLogging.Configuration? = .systemDefault) throws {
+    init(device: any MTLDevice, commandQueue: (any MTL4CommandQueue)? = nil, maximumInFlightSubmissions: Int = 3, submissionTimeout: Duration = .seconds(5), scratchCapacity: Int = 4_096, shaderLogging: ShaderLogging.Configuration? = .systemDefault, pipelineStore: PipelineStore? = nil) throws {
         self.submissionTimeout = submissionTimeout
         if let shaderLogging {
             let descriptor = MTLLogStateDescriptor()
@@ -102,7 +102,10 @@ internal final class MetalContext {
         self.completionEvent = try device.makeSharedEvent().orThrow(.resourceCreationFailure("Could not create the Metal 4 completion event"))
         self.completionEvent.signaledValue = 0
         self.residency = try ResidencyTracker(device: device)
-        self.pipelines = try PipelineCache(device: device)
+        if let pipelineStore, pipelineStore.device !== device {
+            throw MetalSprocketsError.configurationError("The pipeline store belongs to device '\(pipelineStore.device.name)', not '\(device.name)'.")
+        }
+        self.pipelines = ContextPipelines(store: try pipelineStore ?? PipelineStore(device: device))
         self.commandQueue.addResidencySet(residency.residencySet)
     }
 

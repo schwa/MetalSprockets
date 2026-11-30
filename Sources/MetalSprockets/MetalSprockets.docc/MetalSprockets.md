@@ -95,6 +95,7 @@ Unlike SwiftUI's `body`, Element bodies can throw errors because Metal operation
 - ``ShaderLoader``
 - ``MetalShaderLoader``
 - ``ShaderStore``
+- ``PipelineStore``
 - ``ShaderCache``
 - ``ShaderLogging``
 

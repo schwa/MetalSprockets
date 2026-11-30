@@ -114,7 +114,8 @@ internal struct RenderPipelineConfiguration {
 /// Compiles pipelines through the context's `MTL4Compiler` and caches them by complete identity.
 ///
 /// Identity uses shader provenance (exact library, name, constants, export name), linked functions, attachment formats,
-/// sample count, vertex layout, and label, so steady-state workloads never recompile. Confined to the owning context.
+/// sample count, vertex layout, and label, so steady-state workloads never recompile. Not thread-safe: ``PipelineStore``
+/// serializes access, and each context keeps the entries it used alive for its own frames.
 internal final class PipelineCache {
     struct RenderPipeline {
         let state: any MTLRenderPipelineState
@@ -310,24 +311,22 @@ internal final class PipelineCache {
     // Failed binary-linking bases hold no GPU memory, so they stay cached and the failing compile is not retried.
     private var staticOnlyRenderBases: Set<RenderBaseKey> = []
     private var staticOnlyComputeBases: Set<ComputeBaseKey> = []
-    // Entries used in this and the previous frame stay cached even with no node holding them, so a pipeline that
-    // briefly leaves the tree, or moves in it, is not recompiled.
-    private var usedThisFrame: [AnyObject] = []
-    private var usedLastFrame: [AnyObject] = []
+    // Entries used by the current call. The caller takes them to keep them alive for its frame window.
+    private var pendingLeases: [AnyObject] = []
 
     /// The number of cached pipelines still in use. For tests.
     var livePipelineCount: Int {
         renderPipelines.count + computePipelines.count + meshPipelines.count
     }
 
-    /// Ends the keep-alive window of the entries used in the previous frame.
-    func endFrame() {
-        usedLastFrame = usedThisFrame
-        usedThisFrame.removeAll(keepingCapacity: true)
+    /// The entries used since the last call.
+    func takeLeases() -> [AnyObject] {
+        defer { pendingLeases.removeAll(keepingCapacity: true) }
+        return pendingLeases
     }
 
     private func lease<Value>(_ entry: CacheEntry<Value>) -> CacheEntry<Value> {
-        usedThisFrame.append(entry)
+        pendingLeases.append(entry)
         return entry
     }
 

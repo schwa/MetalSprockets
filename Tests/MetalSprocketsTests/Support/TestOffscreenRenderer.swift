@@ -24,8 +24,8 @@ internal final class TestOffscreenRenderer {
     private(set) var depthTexture: any MTLTexture
     private var descriptor: MTL4RenderPassDescriptor
 
-    init(size: CGSize, device: (any MTLDevice)? = nil, pixelFormat: MTLPixelFormat = .bgra8Unorm_srgb, sampleCount: Int = 1) throws {
-        runner = try FrameRunner(configuration: MetalContextConfiguration(device: device))
+    init(size: CGSize, device: (any MTLDevice)? = nil, pixelFormat: MTLPixelFormat = .bgra8Unorm_srgb, sampleCount: Int = 1, pipelineStore: PipelineStore? = nil) throws {
+        runner = try FrameRunner(configuration: MetalContextConfiguration(device: device, pipelineStore: pipelineStore))
         guard sampleCount >= 1, runner.device.supportsTextureSampleCount(sampleCount) else {
             throw MetalSprocketsError.deviceCababilityFailure("Device '\(runner.device.name)' does not support \(sampleCount) samples per pixel.")
         }
