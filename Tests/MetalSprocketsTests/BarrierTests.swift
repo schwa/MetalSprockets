@@ -68,8 +68,8 @@ struct BarrierTests {
                 QueueBarrier(after: .dispatch, before: .blit)
                 FillMarker(buffer: buffer, value: UInt8(value))
             }
-            FillMarker(buffer: buffer, value: 9).workloadEnabled(false)
-            EncoderBarrier(after: .dispatch, before: .blit).workloadEnabled(false)
+            FillMarker(buffer: buffer, value: 9).hidden()
+            EncoderBarrier(after: .dispatch, before: .blit).hidden()
         }
         // Run twice: reused nodes must still emit barrier workload every frame.
         for _ in 0..<2 {

@@ -12537,12 +12537,13 @@ Part of #599. EnvironmentReader(keyPath:) { value in ... } is an element that re
 ## 601: workloadEnabled(_:) has no SwiftUI-style name
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:api, effort:s, breaking
 created: 2026-11-22T04:13:14Z
-updated: 2026-11-22T04:14:46Z
+updated: 2026-11-30T05:35:05Z
+closed: 2026-11-30T05:35:05Z
 +++
 
 Part of #599. .workloadEnabled(false) keeps a subtree set up but does not encode it. The name is our own. The nearest SwiftUI modifiers are .hidden() (still laid out, not drawn) and Bool-taking modifiers such as .disabled(_:).

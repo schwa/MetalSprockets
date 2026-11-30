@@ -3,7 +3,7 @@ import Testing
 
 @Suite
 @MainActor
-struct WorkloadEnabledTests {
+struct HiddenTests {
     /// An element that counts how many times its workload phase runs.
     final class Counter: @unchecked Sendable {
         var enters = 0
@@ -32,7 +32,7 @@ struct WorkloadEnabledTests {
         struct Root: Element {
             let counter: Counter
             var body: some Element {
-                Tracked(counter: counter).workloadEnabled(true)
+                Tracked(counter: counter).hidden(false)
             }
         }
 
@@ -52,7 +52,7 @@ struct WorkloadEnabledTests {
         struct Root: Element {
             let counter: Counter
             var body: some Element {
-                Tracked(counter: counter).workloadEnabled(false)
+                Tracked(counter: counter).hidden()
             }
         }
 
@@ -71,8 +71,8 @@ struct WorkloadEnabledTests {
         let inner = Counter()
 
         struct Inner: Element {
-            let outer: WorkloadEnabledTests.Counter
-            let inner: WorkloadEnabledTests.Counter
+            let outer: HiddenTests.Counter
+            let inner: HiddenTests.Counter
             var body: some Element {
                 get throws {
                     try Group {
@@ -84,10 +84,10 @@ struct WorkloadEnabledTests {
         }
 
         struct Root: Element {
-            let outer: WorkloadEnabledTests.Counter
-            let inner: WorkloadEnabledTests.Counter
+            let outer: HiddenTests.Counter
+            let inner: HiddenTests.Counter
             var body: some Element {
-                Inner(outer: outer, inner: inner).workloadEnabled(false)
+                Inner(outer: outer, inner: inner).hidden()
             }
         }
 
@@ -113,7 +113,7 @@ struct WorkloadEnabledTests {
             var body: some Element {
                 get throws {
                     try Group {
-                        Tracked(counter: disabled).workloadEnabled(false)
+                        Tracked(counter: disabled).hidden()
                         Tracked(counter: sibling)
                     }
                 }
@@ -133,14 +133,14 @@ struct WorkloadEnabledTests {
     @Test
     func modifier_does_not_require_setup_on_flag_change() throws {
         // Property-level check: the modifier itself returns false from
-        // requiresSetup when only the enabled flag differs, so repeated flag
+        // requiresSetup when only the hidden flag differs, so repeated flag
         // toggles don't mark the modifier's own node as needing setup.
         struct Dummy: Element, BodylessElement {
             typealias Body = Never
             var body: Never { fatalError() }
         }
-        let a = WorkloadEnabledModifier(content: Dummy(), enabled: true)
-        let b = WorkloadEnabledModifier(content: Dummy(), enabled: false)
+        let a = HiddenModifier(content: Dummy(), isHidden: false)
+        let b = HiddenModifier(content: Dummy(), isHidden: true)
         #expect(a.requiresSetup(comparedTo: b) == false)
         #expect(b.requiresSetup(comparedTo: a) == false)
     }
@@ -153,8 +153,8 @@ struct WorkloadEnabledTests {
             let inner: Counter
             var body: some Element {
                 Tracked(counter: inner)
-                    .workloadEnabled(true)   // inner flag says enabled
-                    .workloadEnabled(false)  // outer flag says disabled
+                    .hidden(false)  // inner flag says shown
+                    .hidden()       // outer flag says hidden
             }
         }
 
@@ -163,7 +163,7 @@ struct WorkloadEnabledTests {
         try system.processSetup()
         try system.processWorkload()
 
-        // Outer disabled wins — inner subtree is entirely skipped.
+        // Outer hidden wins — inner subtree is entirely skipped.
         #expect(inner.enters == 0)
     }
 
@@ -180,7 +180,7 @@ struct WorkloadEnabledTests {
                         Tracked(counter: counter)
                         Tracked(counter: counter)
                     }
-                    .workloadEnabled(true)
+                    .hidden(false)
                 }
             }
         }
