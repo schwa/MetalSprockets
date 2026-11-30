@@ -75,6 +75,8 @@ public extension ForEach {
     ///   - content: A closure that creates an element for each index.
     init(_ data: Range<Int>, @ElementBuilder content: @escaping (Int) throws -> Content) where Data == Range<Int>, ID == Int {
         self.data = data
+        // A key path does not convert to the stored closure type.
+        // swiftlint:disable:next prefer_key_path
         self.id = { $0 }
         self.content = content
     }
