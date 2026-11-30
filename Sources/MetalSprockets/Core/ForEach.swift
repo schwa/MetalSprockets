@@ -67,6 +67,17 @@ public extension ForEach {
         self.id = { $0[keyPath: id] }
         self.content = content
     }
+
+    /// Creates a ForEach over a constant range, identifying each child by its index.
+    ///
+    /// - Parameters:
+    ///   - data: The range of indices.
+    ///   - content: A closure that creates an element for each index.
+    init(_ data: Range<Int>, @ElementBuilder content: @escaping (Int) throws -> Content) where Data == Range<Int>, ID == Int {
+        self.data = data
+        self.id = { $0 }
+        self.content = content
+    }
 }
 
 extension ForEach: BodylessElement {

@@ -12553,12 +12553,13 @@ Part of #599. .workloadEnabled(false) keeps a subtree set up but does not encode
 ## 602: ForEach has no constant-range initializer
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:api, effort:s
 created: 2026-11-22T04:13:14Z
-updated: 2026-11-22T04:14:46Z
+updated: 2026-11-30T05:35:47Z
+closed: 2026-11-30T05:35:47Z
 +++
 
 Part of #599. SwiftUI has ForEach(_ data: Range<Int>, content:) for a constant range. MetalSprockets has only the Identifiable and id: key path initializers, so callers write ForEach(Array(0..<n), id: \.self) { ... }.
