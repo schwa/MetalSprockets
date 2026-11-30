@@ -36,7 +36,7 @@ public extension Element {
 private extension Element {
     /// Renders the element tree by expanding it into a throwaway ``System`` and walking the resulting nodes.
     ///
-    /// Walking the element tree directly is unsafe: expansion of elements like ``EnvironmentReader`` needs an active
+    /// Walking the element tree directly is unsafe: expansion of elements that read the environment needs an active
     /// system, and dynamic properties expect to be bound to a node. Building a private system gives the tree the
     /// context it needs and leaves any live system untouched. See #218.
     func dumpedTree(indent: Int, describe: (any Element) -> String) throws -> String {

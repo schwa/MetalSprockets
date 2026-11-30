@@ -421,7 +421,7 @@ struct RenderViewViewModelTests {
 
     private func solid(_ color: SIMD4<Float>, shaders: (VertexShader, FragmentShader), capture: @escaping (any MTLTexture) -> Void) throws -> some Element {
         let (vertexShader, fragmentShader) = shaders
-        return EnvironmentReader(keyPath: \.currentDrawable) { drawable in
+        return ReadEnvironment(\.currentDrawable) { drawable in
             // `_ =` is an expression the element builder would try to build; a declaration is skipped.
             // swiftlint:disable:next redundant_discardable_let
             let _ = drawable.map { capture($0.texture) }

@@ -18,8 +18,8 @@ struct SubmissionIndexTests {
         let runner = try Runner(configuration: MetalContextConfiguration(maximumInFlightSubmissions: 2))
         let recorder = Recorder()
         for _ in 0..<5 {
-            let element = EnvironmentReader(keyPath: \.submissionIndex) { index in
-                EnvironmentReader(keyPath: \.maximumInFlightSubmissions) { limit in
+            let element = ReadEnvironment(\.submissionIndex) { index in
+                ReadEnvironment(\.maximumInFlightSubmissions) { limit in
                     recorder.record(index, limit)
                 }
             }

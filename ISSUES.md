@@ -12521,12 +12521,13 @@ For instance we almost had Memo() and .equatable() was more swifftui like
 ## 600: EnvironmentReader has no SwiftUI counterpart
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:api, effort:s, breaking
 created: 2026-11-22T04:13:14Z
-updated: 2026-11-22T04:14:46Z
+updated: 2026-11-30T05:33:41Z
+closed: 2026-11-30T05:33:41Z
 +++
 
 Part of #599. EnvironmentReader(keyPath:) { value in ... } is an element that reads one environment value and builds content from it. SwiftUI has no such type: code reads environment values with @Environment inside a view. In MetalSprockets the same can be done with @MSEnvironment inside a small element, so EnvironmentReader is a second way to do it. Related: #212.

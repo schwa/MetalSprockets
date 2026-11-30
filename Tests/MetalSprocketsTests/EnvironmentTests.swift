@@ -57,7 +57,7 @@ struct EnvironmentTests {
     func testEnvironment1() throws {
         struct Example1: Element {
             var body: some Element {
-                EnvironmentReader(keyPath: \.exampleValue) { Example2(value: $0) }
+                ReadEnvironment(\.exampleValue) { Example2(value: $0) }
                     .environment(\.exampleValue, "Hello world")
             }
         }

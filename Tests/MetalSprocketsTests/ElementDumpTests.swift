@@ -55,7 +55,7 @@ struct ElementDumpTests {
 
     struct EnvironmentReadingElement: Element {
         var body: some Element {
-            EnvironmentReader(keyPath: \.device) { _ in
+            ReadEnvironment(\.device) { _ in
                 SimpleElement()
             }
         }
@@ -73,7 +73,7 @@ struct ElementDumpTests {
     @MainActor
     func `dumping an element that reads the environment expands its content`() throws {
         let dump = try EnvironmentReadingElement().dump()
-        #expect(dump.contains("EnvironmentReader"))
+        #expect(dump.contains("ReadEnvironment"))
         #expect(dump.contains("SimpleElement"))
     }
 

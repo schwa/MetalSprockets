@@ -24,8 +24,8 @@ import MetalSprocketsSupport
 /// Metal 4 encoders have no `setVertexBytes` or `setFragmentTexture`. Pass data with the parameter and vertex
 /// modifiers instead, and declare anything referenced only by the closure with ``Element/useResource(_:usage:stages:)-9b6tt``.
 public struct Draw: Element, WorkloadElement, Equatable {
-    // Cannot use EnvironmentReader here: Draw runs in the workload phase, when the render command encoder exists,
-    // not during the tree expansion phase where EnvironmentReader operates.
+    // Draw reads the encoder in the workload phase, not while the tree is built, because only then does the render
+    // command encoder exist.
     public typealias Body = Never
 
     /// What the draw encodes. Every case except `closure` is plain data, so such draws compare equal (#522).

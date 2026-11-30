@@ -213,7 +213,7 @@ struct ShaderLibraryTests {
     @Test
     @MainActor
     func testAmbientStoreAdoptsOnFirstUseInSystem() throws {
-        // Resolves ShaderLibrary.library from inside an EnvironmentReader (which
+        // Resolves ShaderLibrary.library from inside an element body (which
         // executes with a live activeNodeStack) and verifies both libraries end
         // up pointing at the same State after adoption by a shared store.
         let store = ShaderStore()
@@ -234,7 +234,7 @@ struct ShaderLibraryTests {
         }
 
         let system = System()
-        let root = EnvironmentReader(keyPath: \.shaderStore) { _ in
+        let root = ReadEnvironment(\.shaderStore) { _ in
             makeBody()
         }
         .environment(\.shaderStore, store)

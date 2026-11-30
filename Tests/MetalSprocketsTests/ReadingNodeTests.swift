@@ -30,10 +30,10 @@ struct ReadingNodeTests {
         #expect(ReadingNode.current == nil)
     }
 
-    @Test func `environment reader reads its own node's environment`() throws {
+    @Test func `an environment property reads its own node's environment`() throws {
         final class Box { var value: Int? }
         let box = Box()
-        let root = EnvironmentReader(keyPath: \.readingNodeTestValue) { value in
+        let root = ReadEnvironment(\.readingNodeTestValue) { value in
             box.value = value
             return EmptyElement()
         }

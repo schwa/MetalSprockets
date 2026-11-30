@@ -135,7 +135,6 @@ Unlike SwiftUI's `body`, Element bodies can throw errors because Metal operation
 - ``MSEnvironmentValues``
 - ``MSEnvironmentKey``
 - ``MSDynamicProperty``
-- ``EnvironmentReader``
 
 ### Composition
 
