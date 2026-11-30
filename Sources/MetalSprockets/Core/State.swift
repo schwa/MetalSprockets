@@ -36,6 +36,24 @@ import os
 /// ChildElement(rotation: $rotation)  // Pass binding to child
 /// ```
 ///
+/// ## Owning an observable model
+///
+/// Like SwiftUI's `@State`, `@MSState` can own an `@Observable` object. The default value is created once per element
+/// identity and kept across updates. A change to a property that `body` read re-runs `body`:
+///
+/// ```swift
+/// struct Scene: Element {
+///     @MSState var model = SceneModel()  // an @Observable class
+///
+///     var body: some Element {
+///         SceneRenderer(time: model.time)
+///     }
+/// }
+/// ```
+///
+/// To observe a model that something else owns, pass it in as a plain property, or use ``MSObservedObject`` for an
+/// `ObservableObject`.
+///
 /// ## See Also
 ///
 /// - ``MSBinding``

@@ -12570,12 +12570,13 @@ Part of #599. SwiftUI has ForEach(_ data: Range<Int>, content:) for a constant r
 ## 603: No owned-object state wrapper like SwiftUI's @State with @Observable or @StateObject
 
 +++
-status: open
+status: closed
 priority: low
 kind: enhancement
 labels: area:api, effort:m
 created: 2026-11-22T04:13:14Z
-updated: 2026-11-22T04:14:46Z
+updated: 2026-11-30T05:40:49Z
+closed: 2026-11-30T05:40:49Z
 +++
 
 Part of #599. MetalSprockets has MSObservedObject (like @ObservedObject) and observation tracking of @Observable reads in body. There is no documented way for an element to own a reference-type model across updates, as SwiftUI does with @State holding an @Observable object or @StateObject. Not yet checked whether @MSState already works for this.
