@@ -22,6 +22,11 @@ struct OwnedObservableStateTests {
         let recorder: Recorder
         let generation: Int
 
+        init(recorder: Recorder, generation: Int) {
+            self.recorder = recorder
+            self.generation = generation
+        }
+
         var body: some Element {
             // swiftlint:disable:next redundant_discardable_let
             let _ = record()

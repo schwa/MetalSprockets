@@ -117,8 +117,8 @@ public extension View {
         environment(\.shaderStore, store)
     }
 
-    /// Shares a ``PipelineStore`` with every ``RenderView`` in this view's subtree, so they share compiled pipelines,
-    /// including pipelines compiled ahead of time with ``PipelineStore/prepare(_:colorPixelFormats:depthPixelFormat:stencilPixelFormat:sampleCount:)``.
+    /// Shares a `PipelineStore` with every ``RenderView`` in this view's subtree, so they share compiled pipelines,
+    /// including pipelines compiled ahead of time with `PipelineStore.prepare(_:colorPixelFormats:depthPixelFormat:stencilPixelFormat:sampleCount:)`.
     /// The store must be on the view's device. It is read when the view renders its first frame.
     func pipelineStore(_ store: PipelineStore) -> some View {
         environment(\.pipelineStore, store)
